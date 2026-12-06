@@ -1,4 +1,4 @@
-#include "../../../include/strslice.c"
+#include "../../../include/strslice.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,7 +20,7 @@ int main() {
   int count2 = 0;
   while (getline(&buf, &sz, f) != -1) {
     // printf("%s", buf);
-    strslice_t str = str_to_slice(buf);
+    strslice_t str = slc_from_cstr(buf);
     bool hypernet = false;
     bool is_tls = false;
     bool is_ssl = false;

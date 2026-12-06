@@ -1,4 +1,5 @@
-#include "../../../include/strslice.c"
+#include "../../../include/strslice.h"
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -38,9 +39,9 @@ void part1(FILE *f) {
   int sum_of_ids = 0;
   while (getline(&line, &line_max, f) != -1) {
     letters_t letters = {.len = 0};
-    strslice_t ss = str_to_slice(line);
+    strslice_t ss = slc_from_cstr(line);
     // printf("");
-    while (ss.data[0] > 0x60) {
+    while (ss.len > 0 && islower((unsigned char)ss.data[0])) {
       strslice_t word = slc_shiftc(&ss, '-');
 
       // printf("....2");
@@ -61,10 +62,10 @@ void part1(FILE *f) {
     }
     sort_letters(&letters);
     strslice_t ids = slc_shiftc(&ss, '[');
-    int id = strtol(ids.data, NULL, 10);
+    int id = (int)slc_to_int(ids);
     // printf("%d\n", id);
     strslice_t checksum = slc_shiftc(&ss, ']');
-    // print_slc(&checksum);
+    // slc_println(checksum);
     // printf("\n");
     for (size_t i = 0; i < 5; i++) {
       if (letters.letters[i].c != checksum.data[i])
@@ -86,23 +87,23 @@ void part2(FILE *f) {
   int sum_of_ids = 0;
 
   printf("Part 2:\n");
-  char *ds = "0123456789";
-  strslice_t digits = {.data = ds, .len = 10};
+  strslice_t digits = SLC("0123456789");
   while (getline(&line, &line_max, f) != -1) {
     // /*   */ letters_t letters = {.len = 0};
-    strslice_t ss = str_to_slice(line);
+    strslice_t ss = slc_from_cstr(line);
 
-    strslice_t name = slc_shifts(&ss, digits);
+    strslice_t name = slc_take_until_any(&ss, digits);
     strslice_t id = slc_shiftc(&ss, '[');
+    int shift = (int)slc_to_int(id);
     for (size_t i = 0; i < name.len; i++) {
       if (name.data[i] != '-')
         printf("%c",
-               ((name.data[i] - 0x61) + (int)strtol(id.data, NULL, 10)) % 26 +
+               ((name.data[i] - 0x61) + shift) % 26 +
                    0x61);
       else
         printf("%c", name.data[i]);
     }
-    print_slc(&id);
+    slc_print(id);
     printf("\n");
   }
   free(line);
